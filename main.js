@@ -1,61 +1,65 @@
-function getComputerChoice() {
-    const SELECTIONS = {
-        1: "ROCK",
-        2: "PAPER",
-        3: "SCISSORS"
-    }
-
-    const choice = Math.floor(Math.random() * 3) + 1;
-    console.log("COMPUTER: " + SELECTIONS[choice]);
-    return choice;
-}
-
-function getHumanChoice() {
-    const input = prompt("Make your selection: ");
-    console.log("You: " + input.toUpperCase());
-    return {
-        "rock": 1,
-        "paper": 2,
-        "scissors": 3,
-    }[input.toLowerCase()];
-}
-
 let humanScore = 0;
 let computerScore = 0;
+let turn = 0;
+const maxTurns = 5;
+
+const scoreDOM = document.querySelector("#score");
+const winnerDOM = document.querySelector("#winner");
+const buttons = document.querySelector(".buttons");
+
+function getComputerChoice() {
+    return Math.floor(Math.random() * 3) + 1;
+}
+
+function updateScoreDOM() {
+    scoreDOM.textContent = `Player: ${humanScore} | Computer: ${computerScore}`;
+}
+
+function updateScore(diff) {
+    const updaters = [
+        () => { },
+        () => humanScore++,
+        () => computerScore++
+    ];
+    updaters[diff]();
+    updateScoreDOM();
+}
+
+function determineWinner() {
+    if (humanScore < computerScore) winnerDOM.textContent = 'CONGRATULATION, YOU LOSE!';
+    else if (humanScore > computerScore) winnerDOM.textContent = 'YOU WIN!!!';
+    else winnerDOM.textContent = 'TIE!';
+}
 
 function playRound(humanChoice, computerChoice) {
     const diff = (humanChoice - computerChoice + 3) % 3;
-    return {
-        0: () => {
-            console.log("TIE");
-        },
-        1: () => {
-            humanScore++;
-            console.log("WIN");
-        },
-        2: () => {
-            computerScore++;
-            console.log("LOSE");
-        }
-    }[diff]();
+    updateScore(diff);
 }
 
-function playGame() {
-    for (let i = 0; i < 5; i++) {
-        const humanSelection = getHumanChoice();
-        const computerSelection = getComputerChoice();
-        playRound(humanSelection, computerSelection);
-    }
-
-    console.log(humanScore, computerScore);
-
-    if (humanScore < computerScore) {
-        console.log("CONGRATULATION, YOU LOSE!");
-    } else if (humanScore === computerScore) {
-        console.log("TIE!!");
-    } else {
-        console.log("YOU WIN!!!");
-    }
+function resetGame() {
+    humanScore = 0;
+    computerScore = 0;
+    turn = 0;
+    updateScoreDOM();
+    winnerDOM.textContent = '';
 }
 
-playGame();
+buttons.addEventListener("click", (e) => {
+    if (!["rock", "paper", "scissors"].includes(e.target.id)) return;
+
+    if (turn >= maxTurns) {
+        determineWinner();
+        return;
+    }
+
+    const moveMap = { rock: 1, paper: 2, scissors: 3 };
+    const humanChoice = moveMap[e.target.id];
+    const computerChoice = getComputerChoice();
+
+    playRound(humanChoice, computerChoice);
+    turn++;
+
+    if (turn === maxTurns) determineWinner();
+});
+
+resetGame();
